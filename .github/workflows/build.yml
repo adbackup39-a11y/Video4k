@@ -1,0 +1,43 @@
+name: Build ClearFrame APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract source code
+        run: unzip -o ClearFrame-Android-source.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check Android SDK
+        run: |
+          echo "$ANDROID_HOME"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build APK
+        working-directory: ClearFrame-Android
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Prepare APK
+        run: cp ClearFrame-Android/app/build/outputs/apk/debug/app-debug.apk ClearFrame.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClearFrame-APK
+          path: ClearFrame.apk
